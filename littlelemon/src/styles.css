@@ -1,0 +1,42 @@
+body {
+  font-family: Arial, sans-serif;
+  background-color: #fffbea;
+  margin: 20px;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 400px;
+}
+
+label {
+  font-weight: bold;
+}
+
+.error {
+  color: red;
+  font-size: 0.9em;
+}
+body {
+  font-family: Arial, sans-serif;
+  background-color: #fffbea;
+  margin: 20px;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 400px;
+}
+
+label {
+  font-weight: bold;
+}
+
+.error {
+  color: red;
+  font-size: 0.9em;
+}
