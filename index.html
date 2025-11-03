@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Doctor Appointment Booking System - Demo</title>
+    <meta name="description" content="Demo for Doctor Appointment Booking System - navbar, signup, login, doctor search, reviews, notifications." />
+    <meta name="keywords" content="doctor, appointment, booking, healthcare, consultation" />
+    <link rel="stylesheet" href="styles.css" />
+    <!-- React and Babel (development/demo only) -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  </head>
+  <body>
+    <div id="root"></div>
+
+    <!-- App code: a compact demo app containing requested components -->
+    <script type="text/babel">
+const { useState, useEffect } = React;
+
+function Navbar({ onNavigate }) {
+  return (
+    <header className="navbar">
+      <div className="navbar-inner">
+        <div className="logo">HealthConsult</div>
+        <nav className="nav-links">
+          <a href="#" onClick={(e)=>{e.preventDefault(); onNavigate('home')}}>Home</a>
+          <a href="#" onClick={(e)=>{e.preventDefault(); onNavigate('about')}}>About</a>
+          <a href="#" onClick={(e)=>{e.preventDefault(); onNavigate('services')}}>Services</a>
+          <a href="#" onClick={(e)=>{e.preventDefault(); onNavigate('contact')}}>Contact</a>
+        </nav>
+      </div>
+    </header>
+  );
+}
+
+function Notification({message, type, onClose}){
+  if(!message) return null;
+  return (
+    <div className={`notification ${type || 'info'}`}>
+      <span>{message}</span>
+      <button className="close-btn" onClick={onClose}>×</button>
+    </div>
+  );
+}
+
+function Signup({onSignup, showNotification}){
+  const [name,setName] = useState('');
+  const [email,setEmail] = useState('');
+  const [password,setPassword] = useState('');
+  const [confirm,setConfirm] = useState('');
+
+  function handleSubmit(e){
+    e.preventDefault();
+    // validation
+    if(!name || !email || !password || !confirm){
+      showNotification('Please fill all fields','error');
+      return;
+    }
+    if(password !== confirm){
+      showNotification('Passwords do not match','error');
+      return;
+    }
+    showNotification('Signup successful','success');
+    // mock signup -> return user
+    onSignup({name,email});
+  }
+
+  return (
+    <div className="card form-card">
+      <h2>Sign up</h2>
+      <form onSubmit={handleSubmit}>
+        <label>Name</label>
+        <input value={name} onChange={e=>setName(e.target.value)} placeholder="Full name" />
+        <label>Email</label>
+        <input value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@domain.com" />
+        <label>Password</label>
+        <input type="password" value={password} onChange={e=>setPassword(e.target.value)} />
+        <label>Confirm Password</label>
+        <input type="password" value={confirm} onChange={e=>setConfirm(e.target.value)} />
+        <button className="btn primary" type="submit">Sign Up</button>
+      </form>
+    </div>
+  );
+}
+
+function Login({onLogin, showNotification}){
+  const [email,setEmail] = useState('');
+  const [password,setPassword] = useState('');
+
+  function submit(e){
+    e.preventDefault();
+    if(!email || !password){
+      showNotification('Please enter email and password','error');
+      return;
+    }
+    // mock auth token
+    const token = 'mock-token-123';
+    localStorage.setItem('authToken', token);
+    showNotification('Login successful','success');
+    onLogin({email});
+  }
+
+  return (
+    <div className="center-container">
+      <div className="card form-card">
+        <h2>Login</h2>
+        <form onSubmit={submit}>
+          <label>Email</label>
+          <input value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@domain.com" />
+          <label>Password</label>
+          <input type="password" value={password} onChange={e=>setPassword(e.target.value)} />
+          <button className="btn primary" type="submit">Login</button>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+function LogoutButton({onLogout}){
+  function logout(){
+    localStorage.removeItem('authToken');
+    onLogout();
+  }
+  return <button className="btn" onClick={logout}>Logout</button>;
+}
+
+function FindDoctorSearch({doctors}){
+  const [query, setQuery] = useState('');
+  const results = doctors.filter(d => (
+    d.name.toLowerCase().includes(query.toLowerCase()) ||
+    d.specialization.toLowerCase().includes(query.toLowerCase())
+  ));
+
+  return (
+    <div className="card">
+      <h3>Find a doctor</h3>
+      <input placeholder="Search by name or specialization" value={query} onChange={e=>setQuery(e.target.value)} />
+      <ul className="doctor-list">
+        {results.map(d => (
+          <li key={d.id} className="doctor-item">
+            <div className="doc-left">
+              <strong>{d.name}</strong>
+              <div className="muted">{d.specialization}</div>
+            </div>
+            <div className="doc-right">{d.availability}</div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function InstantConsultation({doctors, showNotification}){
+  const available = doctors.filter(d => d.availability === 'Available');
+
+  function startConsultation(doctor){
+    // mock instant connect
+    showNotification(`Connected instantly with Dr. ${doctor.name}`,'success');
+  }
+
+  return (
+    <div className="card">
+      <h3>Instant Consultation</h3>
+      {available.length ? (
+        <ul className="doctor-list">
+          {available.map(d => (
+            <li key={d.id} className="doctor-item">
+              <div>
+                <strong>{d.name}</strong>
+                <div className="muted">{d.specialization}</div>
+              </div>
+              <button className="btn" onClick={()=>startConsultation(d)}>Connect</button>
+            </li>
+          ))}
+        </ul>
+      ) : <div className="muted">No doctors available for instant consultation right now.</div>}
+    </div>
+  );
+}
+
+function ReviewForm({onSubmit}){
+  const [rating,setRating] = useState(0);
+  const [comment,setComment] = useState('');
+
+  const disabled = !(rating > 0 && comment.trim().length > 0);
+
+  function submit(e){
+    e.preventDefault();
+    if(disabled) return;
+    onSubmit({rating,comment});
+    setRating(0); setComment('');
+  }
+
+  return (
+    <div className="card">
+      <h3>Submit a review</h3>
+      <form onSubmit={submit}>
+        <label>Rating</label>
+        <div className="rating">
+          {[1,2,3,4,5].map(n => (
+            <button type="button" key={n} className={`star ${n<=rating? 'selected':''}`} onClick={()=>setRating(n)}>{n}★</button>
+          ))}
+        </div>
+        <label>Comment</label>
+        <textarea value={comment} onChange={e=>setComment(e.target.value)} />
+        <button className="btn primary" disabled={disabled} type="submit">Submit Review</button>
+      </form>
+    </div>
+  );
+}
+
+function Profile({user, onSave}){
+  const [editing, setEditing] = useState(false);
+  const [name, setName] = useState(user?.name || '');
+
+  function save(){
+    setEditing(false);
+    onSave({...user, name});
+  }
+
+  return (
+    <div className="card">
+      <h3>Profile</h3>
+      <label>Username</label>
+      {editing ? (
+        <div>
+          <input value={name} onChange={e=>setName(e.target.value)} />
+          <button className="btn" onClick={save}>Save</button>
+          <button className="btn ghost" onClick={()=>{setEditing(false); setName(user?.name || '')}}>Cancel</button>
+        </div>
+      ) : (
+        <div>
+          <div className="muted">{name}</div>
+          <button className="btn" onClick={()=>setEditing(true)}>Edit</button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function App(){
+  const [view, setView] = useState('home');
+  const [notification, setNotification] = useState({msg:'', type:''});
+  const [user, setUser] = useState({name: 'Guest'});
+
+  const mockDoctors = [
+    {id:1, name:'Alice Smith', specialization:'Cardiologist', availability:'Available'},
+    {id:2, name:'Bob Jones', specialization:'General Physician', availability:'Busy'},
+    {id:3, name:'Clara Zhou', specialization:'Dermatologist', availability:'Available'},
+  ];
+
+  function showNotification(msg, type='info'){
+    setNotification({msg,type});
+    setTimeout(()=>setNotification({msg:'',type:''}), 4000);
+  }
+
+  function onSignup(newUser){ setUser(newUser); setView('home'); }
+  function onLogin(u){ setUser({name: u.email}); setView('home'); }
+  function onLogout(){ setUser({name: 'Guest'}); setView('login'); showNotification('Logged out','info'); }
+
+  return (
+    <div>
+      <Navbar onNavigate={setView} />
+      <Notification message={notification.msg} type={notification.type} onClose={()=>setNotification({msg:'',type:''})} />
+      <main className="container">
+        {view === 'home' && (
+          <>
+            <div className="grid">
+              <div>
+                <h1>Welcome to HealthConsult</h1>
+                <p className="muted">Book appointments, consult instantly, and manage your profile.</p>
+                {localStorage.getItem('authToken') ? <LogoutButton onLogout={onLogout} /> : (
+                  <div style={{marginTop:12}}>
+                    <button className="btn primary" onClick={()=>setView('login')}>Login</button>
+                    <button className="btn" onClick={()=>setView('signup')}>Sign up</button>
+                  </div>
+                )}
+
+                {/* Visible quick links so user can open Profile and Review form */}
+                <div style={{marginTop:12, display:'flex', gap:8}}>
+                  <button className="btn" onClick={()=>setView('profile')}>Profile</button>
+                  <button className="btn" onClick={()=>setView('reviews')}>Write a review</button>
+                </div>
+              </div>
+              <div>
+                <FindDoctorSearch doctors={mockDoctors} />
+                <InstantConsultation doctors={mockDoctors} showNotification={showNotification} />
+              </div>
+            </div>
+          </>
+        )}
+
+        {view === 'signup' && <Signup onSignup={onSignup} showNotification={showNotification} />}
+        {view === 'login' && <Login onLogin={onLogin} showNotification={showNotification} />}
+        {view === 'profile' && <Profile user={user} onSave={(u)=>{setUser(u); showNotification('Profile updated','success')}} />}
+        {view === 'reviews' && <ReviewForm onSubmit={(r)=>showNotification('Review submitted','success')} />}
+      </main>
+      <footer className="footer muted">© {new Date().getFullYear()} HealthConsult Demo</footer>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+    </script>
+  </body>
+  </html>
